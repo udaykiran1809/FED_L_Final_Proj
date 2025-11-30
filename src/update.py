@@ -45,10 +45,15 @@ class LocalUpdate(object):
 
         trainloader = DataLoader(DatasetSplit(dataset, idxs_train),
                                  batch_size=self.args.local_bs, shuffle=True)
+        # Ensure batch_size is at least 1 using max(1, calculation)
+        val_bs = max(1, int(len(idxs_val)/10))
+        test_bs = max(1, int(len(idxs_test)/10))
+
         validloader = DataLoader(DatasetSplit(dataset, idxs_val),
-                                 batch_size=int(len(idxs_val)/10), shuffle=False)
+                                 batch_size=val_bs, shuffle=False)
         testloader = DataLoader(DatasetSplit(dataset, idxs_test),
-                                batch_size=int(len(idxs_test)/10), shuffle=False)
+                                batch_size=test_bs, shuffle=False)
+        
         return trainloader, validloader, testloader
 
     def update_weights(self, model, global_round):
